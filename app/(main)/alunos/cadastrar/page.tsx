@@ -1,5 +1,7 @@
 'use client'
 import { alunoService } from '@/services/aluno-service'
+import { useRouter } from 'next/navigation'
+import { MessageSeverity } from 'primereact/api'
 import { Button } from 'primereact/button'
 import { Calendar } from 'primereact/calendar'
 import { InputText } from 'primereact/inputtext'
@@ -14,17 +16,29 @@ export default function CadastrarAluno() {
     const [email, setEmail] = useState('')
     const [carregando, setCarregando] = useState(false)
     const notificacao = useRef<Toast>(null)
+    const router = useRouter()
 
     async function salvarAluno (evento:FormEvent<HTMLFormElement>) {
         evento.preventDefault()
         setCarregando(true)
         try {
-            const resposta = alunoService.criar({
+            const resposta = await alunoService.criar({
                 matricula, 
                 nome, 
                 nascimento, 
                 email
             })
+            notificacao.current?.show({
+                summary: "aluno cadastrado com sucesso!",
+                severity: "sucesso",
+                detail: "o aluno foi salvo na base de dados."
+            })
+            setMatricula('')
+            setNome('')
+            setNascimento('')
+            setEmail('')
+
+            router.push('/alunos')
         }catch (erro){
             notificacao.current?.show({
                 summary: "Erro ao cadastar o aluno.",

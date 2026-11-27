@@ -93,6 +93,7 @@ export interface TurmaComRelacoes extends Turma {
 
 export type CursoPayload = Omit<Curso, 'id'>
 export type DisciplinaPayload = Omit<Disciplina, 'id'>
-export type ProfessorPayload = Omit<Professor, 'id'>
-export type AlunoPayload = Omit<Aluno, 'id'>
+/** O back espera `nascimento` como Date (enviado em ISO, à meia-noite UTC). */
+export type ProfessorPayload = Omit<Professor, 'id' | 'nascimento'> & { nascimento: Date }
+export type AlunoPayload = Omit<Aluno, 'id' | 'nascimento'> & { nascimento: Date }
 export type TurmaPayload = Omit<Turma, 'id'>

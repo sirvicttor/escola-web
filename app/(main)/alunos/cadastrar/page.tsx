@@ -1,7 +1,6 @@
 'use client'
 import { alunoService } from '@/services/aluno-service'
 import { useRouter } from 'next/navigation'
-import { MessageSeverity } from 'primereact/api'
 import { Button } from 'primereact/button'
 import { Calendar } from 'primereact/calendar'
 import { InputText } from 'primereact/inputtext'
@@ -18,35 +17,44 @@ export default function CadastrarAluno() {
     const notificacao = useRef<Toast>(null)
     const router = useRouter()
 
-    async function salvarAluno (evento:FormEvent<HTMLFormElement>) {
+    async function salvarAluno(evento: FormEvent<HTMLFormElement>) {
         evento.preventDefault()
+
+        if (!nascimento) {
+            notificacao.current?.show({
+                summary: 'Data de nascimento obrigatória.',
+                severity: 'warn',
+                detail: 'Informe a data de nascimento do aluno.'
+            })
+            return
+        }
+
         setCarregando(true)
         try {
-            const resposta = await alunoService.criar({
-                matricula, 
-                nome, 
-                nascimento, 
+            await alunoService.criar({
+                matricula,
+                nome,
+                nascimento,
                 email
             })
             notificacao.current?.show({
-                summary: "aluno cadastrado com sucesso!",
-                severity: "sucesso",
-                detail: "o aluno foi salvo na base de dados."
+                summary: 'Aluno cadastrado com sucesso!',
+                severity: 'success',
+                detail: 'O aluno foi salvo na base de dados.'
             })
             setMatricula('')
             setNome('')
-            setNascimento('')
+            setNascimento(null)
             setEmail('')
 
             router.push('/alunos')
-        }catch (erro){
+        } catch (erro) {
             notificacao.current?.show({
-                summary: "Erro ao cadastar o aluno.",
-                severity: "error",
-                detail: erro as string
+                summary: 'Erro ao cadastrar o aluno.',
+                severity: 'error',
+                detail: String(erro)
             })
-
-        }finally {
+        } finally {
             setCarregando(false)
         }
     }
@@ -106,9 +114,9 @@ export default function CadastrarAluno() {
                         type="email"
                     />
                 </div>
-                <div className="flex justify-content-end gap-2 mt-2">
-                    <Button disabled={carregando} label="limpar" type="reset" severity="warning" icon="pi pi-eraser" />
-                    <Button loading={carregando} label="cadastrar" type="submit" severity="success" icon="pi pi-check-circle" />
+                <div className="flex justify-content-end my-2 gap-2">
+                    <Button disabled={carregando} label="Limpar" type="reset" severity="warning" icon="pi pi-eraser" />
+                    <Button loading={carregando} label="Cadastrar" type="submit" severity="success" icon="pi pi-check-circle" />
                 </div>
             </form>
         </div>
